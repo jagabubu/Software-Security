@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Reports</title></head>
+<body>
+<h1>Reports for case <span th:text="${caseId}"></span></h1>
+<p th:if="${message}" th:text="${message}" style="color:green"></p>
+<p th:if="${error}" th:text="${error}" style="color:#c94200"></p>
+
+<form th:if="${canGenerate}" th:action="@{/cases/{id}/reports(id=${caseId})}" method="post">
+    <button type="submit">Generate new report</button>
+</form>
+
+<p th:if="${#lists.isEmpty(reports)}">No reports to show.</p>
+
+<div th:each="r : ${reports}" style="border:1px solid #888; padding:8px; margin:12px 0">
+    <p>
+        <strong>Report <span th:text="${r.id}"></span></strong> |
+        generated <span th:text="${r.generatedAt}"></span> |
+        <span th:text="${r.approved} ? 'APPROVED' : 'DRAFT (not visible to the client)'"></span>
+    </p>
+
+    <div th:text="${r.content}" style="white-space: pre-wrap"></div>
+
+    <p th:if="${r.approved}">Approved <span th:text="${r.approvedAt}"></span></p>
+
+    <form th:if="${canApprove and not r.approved}"
+          th:action="@{/cases/{cid}/reports/{rid}/approve(cid=${caseId},rid=${r.id})}" method="post">
+        <button type="submit">Approve report</button>
+    </form>
+</div>
+
+<p><a th:href="@{/cases/{id}(id=${caseId})}">Back to case</a></p>
+</body>
+</html>
